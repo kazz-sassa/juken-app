@@ -3,46 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f4e8c">
+<meta name="theme-color" content="#1c2c5b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="受験勉強">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>受験勉強</title>
 <style>
-  :root{--main:#1f4e8c;--bg:#f4f6fa;--card:#fff;--text:#1c2430;--sub:#6b7686;--ok:#2e8b57;--ng:#c8463d;--line:#e2e6ee}
+  /* スカイブルー×ネイビー×白のサッカークラブ風 */
+  :root{--navy:#1c2c5b;--sky:#6cabdd;--sky2:#98c5e9;--pale:#e8f2fb;--bg:#f2f6fb;--card:#fff;--text:#14213d;--sub:#5f6f8a;
+        --ok:#6cabdd;--ng:#d4483b;--line:#dbe5f1;--gold:#c9a227}
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--text);
-       padding-bottom:calc(70px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
-  header{background:var(--main);color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px;font-weight:700;font-size:18px;position:sticky;top:0;z-index:5}
+       padding-bottom:calc(74px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  header{background:var(--navy) repeating-linear-gradient(115deg,transparent 0 26px,rgba(108,171,221,.10) 26px 52px);
+         color:#fff;padding:max(12px,env(safe-area-inset-top)) 16px 12px;font-weight:800;font-size:19px;letter-spacing:.06em;
+         position:sticky;top:0;z-index:5;border-bottom:4px solid var(--sky)}
+  header{display:flex;align-items:center;gap:10px}
+  header .emb{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 0 #fff)}
+  .box.hero{position:relative;overflow:hidden}
+  .box.hero .wm{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;opacity:.16}
   main{padding:14px;max-width:640px;margin:0 auto}
-  .box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  h2{font-size:16px;margin:0 0 10px}
-  .big{font-size:34px;font-weight:800;color:var(--main)}
+  .box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(28,44,91,.08);border-top:3px solid var(--sky)}
+  .box.hero{background:var(--navy) linear-gradient(135deg,rgba(108,171,221,.0) 55%,rgba(108,171,221,.28) 55%);color:#fff;border-top:0}
+  .box.hero .muted{color:var(--sky2)} .box.hero .big{color:#fff;font-size:40px}
+  .box.hero .big b{color:var(--sky);font-size:52px}
+  h2{font-size:15px;margin:0 0 10px;color:var(--navy);letter-spacing:.04em}
+  .big{font-size:34px;font-weight:900;color:var(--navy)}
   .muted{color:var(--sub);font-size:13px}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   button,select,input,textarea{font:inherit;font-size:16px}
-  button{border:0;border-radius:10px;padding:11px 14px;background:var(--main);color:#fff;font-weight:700}
-  button.sec{background:#e7ecf5;color:var(--main)}
-  button.ok{background:var(--ok)} button.ng{background:var(--ng)}
-  button.small{padding:6px 10px;font-size:14px}
-  button:disabled{opacity:.4}
+  button{border:0;border-radius:999px;padding:11px 16px;background:var(--navy);color:#fff;font-weight:800}
+  button.sec{background:var(--pale);color:var(--navy)}
+  button.ok{background:var(--sky);color:var(--navy)} button.ng{background:var(--ng)}
+  button.small{padding:6px 12px;font-size:14px}
+  button:disabled{opacity:.35}
   select,input,textarea{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;width:100%}
   textarea{min-height:120px}
-  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-  nav button{flex:1;background:none;color:var(--sub);border-radius:0;padding:10px 0 8px;font-size:12px;font-weight:600}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--navy);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5;border-top:3px solid var(--sky)}
+  nav button{flex:1;background:none;color:#a9b8d3;border-radius:0;padding:10px 0 8px;font-size:12px;font-weight:700}
   nav button span{display:block;font-size:20px}
-  nav button.on{color:var(--main)}
-  .flash{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
-  .flash .q{font-size:30px;font-weight:800;word-break:break-word}
-  .flash .a{font-size:22px;margin-top:14px;color:var(--main);font-weight:700;word-break:break-word}
-  .bar{height:8px;background:#e7ecf5;border-radius:4px;overflow:hidden}
-  .bar>div{height:100%;background:var(--main)}
+  nav button.on{color:#fff;background:rgba(108,171,221,.22);box-shadow:inset 0 3px 0 var(--sky)}
+  .flash{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border-top:0;
+         background:#fff linear-gradient(180deg,var(--sky) 0 6px,transparent 6px)}
+  .flash .q{font-size:30px;font-weight:900;color:var(--navy);word-break:break-word}
+  .flash .a{font-size:22px;margin-top:14px;color:#2f7fbf;font-weight:800;word-break:break-word}
+  .bar{height:8px;background:var(--pale);border-radius:4px;overflow:hidden}
+  .bar>div{height:100%;background:var(--sky)}
   .deck{padding:10px 0;border-top:1px solid var(--line)}
   .deck:first-of-type{border-top:0}
-  .chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;margin-right:6px}
-  .timer{font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+  .chip{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;color:#fff;margin-right:6px;font-weight:700}
+  .timer{font-size:46px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;color:var(--navy)}
   .log{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
   .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
@@ -50,7 +62,7 @@
 </style>
 </head>
 <body>
-<header id="title">受験勉強</header>
+<header><svg class="emb" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1c2c5b"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6cabdd" stroke-width="3"/><circle cx="50" cy="50" r="36" fill="#6cabdd"/><path d="M50 62 C42 56 32 56 24 58 L24 40 C32 38 42 38 50 44 C58 38 68 38 76 40 L76 58 C68 56 58 56 50 62 Z" fill="#fff"/><path d="M50 44 L50 62" stroke="#1c2c5b" stroke-width="2"/><path d="M50 18 l3.2 6.6 7.2 1 -5.2 5 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.2 -5 7.2 -1 z" fill="#c9a227"/></svg><span id="title">受験勉強</span></header>
 <main id="view"></main>
 <nav>
   <button data-tab="home" class="on"><span>🏠</span>ホーム</button>
@@ -62,26 +74,12 @@
 <script src="words.js"></script>
 <script>
 "use strict";
+const EMBLEM = document.querySelector("header .emb").outerHTML;
 // ===== データ =====
 const KEY = "juken-v1";
 const DAY = 86400000;
 const INTERVAL = [0, 1, 3, 7, 14, 30]; // 正解を重ねるごとに次に出るまでの日数
-const COLORS = ["#1f4e8c","#e07b39","#2e8b57","#8e44ad","#c8463d","#16a2b8","#b8860b","#6b7686"];
-
-const SAMPLE_EN = [
-  ["abandon","捨てる・断念する"],["accurate","正確な"],["acquire","獲得する・身につける"],["adapt","適応する"],
-  ["affect","影響する"],["approach","近づく・取り組み方"],["appropriate","適切な"],["assume","思い込む・仮定する"],
-  ["available","利用できる・手が空いている"],["avoid","避ける"],["benefit","利益・恩恵"],["citizen","市民"],
-  ["claim","主張する"],["compare","比べる"],["concern","心配・関心"],["consider","よく考える・みなす"],
-  ["contribute","貢献する"],["decline","減少する・断る"],["define","定義する"],["demand","要求・需要"],
-  ["determine","決定する"],["efficient","効率的な"],["emphasize","強調する"],["environment","環境"],
-  ["essential","不可欠な"],["evidence","証拠"],["expand","拡大する"],["factor","要因"],
-  ["feature","特徴"],["generate","生み出す"],["identify","特定する・見分ける"],["impact","影響・衝撃"],
-  ["indicate","示す"],["individual","個人・個々の"],["maintain","維持する・主張する"],["obtain","得る"],
-  ["occur","起こる・心に浮かぶ"],["participate","参加する"],["prevent","妨げる・防ぐ"],["previous","以前の"],
-  ["reduce","減らす"],["reflect","反映する・よく考える"],["require","必要とする"],["resource","資源"],
-  ["significant","重要な・かなりの"],["sufficient","十分な"],["survive","生き残る"],["tend","傾向がある"]
-];
+const COLORS = ["#6cabdd","#1c2c5b","#c9a227","#2e8b57","#d4483b","#8e6bbf","#e07b39","#5f6f8a"];
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function newCard(q,a){ return {id:uid(), q, a, box:0, due:0, right:0, wrong:0}; }
@@ -89,19 +87,29 @@ function newCard(q,a){ return {id:uid(), q, a, box:0, due:0, right:0, wrong:0}; 
 function defaultData(){
   return {
     subjects:["英語","数学","物理","化学","国語"],
-    decks:[{id:uid(), name:"英単語（サンプル）", subject:"英語", cards:SAMPLE_EN.map(([q,a])=>newCard(q,a))}],
+    decks:[],
     logs:[], timer:null, examDate:"2028-01-15", examName:"共通テスト", dailyGoal:120
   };
 }
 let D;
 try { D = JSON.parse(localStorage.getItem(KEY)) || defaultData(); } catch(e){ D = defaultData(); }
 function save(){ localStorage.setItem(KEY, JSON.stringify(D)); }
-// 組み込みの単語帳（words.js）のうち、まだ入っていない束を追加する
-(window.BUILTIN_DECKS || []).forEach(b => {
-  if (!D.decks.some(d => d.id === b.id))
-    D.decks.push({id:b.id, name:b.name, subject:b.subject, cards:b.cards.map(([q,a]) => newCard(q,a))});
-});
-save();
+// 組み込みの単語帳（words.js）を入れる。版が変わったら、学習記録（単語ごと）を引き継いで入れ替える
+(function syncBuiltin(){
+  const B = window.BUILTIN_DECKS || [], ver = window.BUILTIN_VERSION || 1;
+  const isBuiltin = d => d.builtin || /^en-\d+$/.test(d.id) || d.name === "英単語（サンプル）";
+  if (D.builtinVersion !== ver){
+    const prog = {};
+    D.decks.filter(isBuiltin).forEach(d => d.cards.forEach(c => { if (studied(c)) prog[c.q] = c; }));
+    const pos = D.decks.findIndex(isBuiltin);
+    const mine = D.decks.filter(d => !isBuiltin(d));
+    const fresh = B.map(b => ({id:b.id, name:b.name, subject:b.subject, builtin:true,
+      cards:b.cards.map(([q,a]) => prog[q] ? Object.assign({}, prog[q], {a}) : newCard(q,a))}));
+    D.decks = pos < 0 ? mine.concat(fresh) : mine.slice(0, pos).concat(fresh, mine.slice(pos));
+    D.builtinVersion = ver;
+  }
+  save();
+})();
 
 // ===== 共通 =====
 const $ = s => document.querySelector(s);
@@ -135,8 +143,8 @@ function renderHome(){
   const learned = D.decks.reduce((s,d)=>s+d.cards.filter(c=>c.box>=4).length, 0);
   const pct = Math.min(100, Math.round(today / D.dailyGoal * 100));
   $("#view").innerHTML = `
-    <div class="box"><div class="muted">${esc(D.examName)}（${esc(D.examDate)}）まで</div>
-      <div class="big">あと ${days} 日</div></div>
+    <div class="box hero">${EMBLEM.replace('class="emb"','class="wm"')}<div class="muted">${esc(D.examName)}（${esc(D.examDate)}）まで</div>
+      <div class="big">あと <b>${days}</b> 日</div></div>
     <div class="grid2">
       <div class="box"><div class="muted">今日の勉強</div><div class="big" style="font-size:26px">${fmtMin(today)}</div>
         <div class="bar"><div style="width:${pct}%"></div></div><div class="muted">目標 ${fmtMin(D.dailyGoal)}</div></div>
