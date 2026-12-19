@@ -363,18 +363,34 @@ function cmAnswer(card, ok){
 }
 
 // 聞き流し：英語 → 日本語 を読み上げる（スマホの読み上げ機能を使うので無料）
+// iPhone対策：マナーモードでも音が出るように「再生」扱いにする（iOS 17以降）＋読み上げの準備
+let speechErr = "";
+const keepUtt = []; // 読み上げ中に消されないよう参照を持っておく（Safariの不具合対策）
+function unlockAudio(){
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(_){}
+  if (!("speechSynthesis" in window)) return;
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  speechSynthesis.resume();
+}
+function pickVoice(lang){
+  const vs = speechSynthesis.getVoices(), norm = v => v.lang.replace("_","-").toLowerCase();
+  return vs.find(v => norm(v) === lang.toLowerCase() && v.localService) || vs.find(v => norm(v) === lang.toLowerCase())
+      || vs.find(v => norm(v).startsWith(lang.slice(0,2).toLowerCase()));
+}
 function speak(text, lang, rate){
   return new Promise(res => {
-    if (!("speechSynthesis" in window)) return res();
+    if (!("speechSynthesis" in window)){ speechErr = "このブラウザは読み上げに対応していません"; return res(); }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate;
-    const v = speechSynthesis.getVoices().find(v => v.lang.replace("_","-").startsWith(lang.slice(0,2)));
-    if (v) u.voice = v;
+    u.lang = lang; u.rate = rate; u.volume = 1;
+    const v = pickVoice(lang); if (v) u.voice = v;
+    keepUtt.push(u); if (keepUtt.length > 4) keepUtt.shift();
     const t = setTimeout(res, 8000); // 読み上げが止まっても先へ進める
-    u.onend = u.onerror = () => { clearTimeout(t); res(); };
+    u.onend = () => { clearTimeout(t); speechErr = ""; res(); };
+    u.onerror = e => { clearTimeout(t); if (e.error !== "interrupted" && e.error !== "canceled") speechErr = "読み上げエラー：" + e.error; res(); };
     speechSynthesis.speak(u);
   });
 }
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {}; // 声の一覧を読み込ませる
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function renderListen(){
   if (!C) return;
@@ -390,13 +406,21 @@ function renderListen(){
     <div class="cm-btns">
       <button class="sec cm-big" id="skip">次へ ⏭</button>
       <button class="ok cm-big" id="play" ${card?"":"disabled"}>${C.playing ? "⏸ 一時停止" : "▶ 再生"}</button></div>
-    <div class="muted" style="text-align:center">英語→日本語の順に読み上げます。画面を消すと止まることがあります。<br>聞き流しでは覚えた／まだの記録は変わりません（時間は記録します）</div></div>`;
+    <div class="row" style="justify-content:center;margin-bottom:8px"><button class="small sec" id="sTest">🔊 音声テスト</button>
+      <span class="muted" id="sInfo">${speechErr ? esc(speechErr) : ""}</span></div>
+    <div class="muted" style="text-align:center">音が出ないとき：マナーモードを解除・音量を上げる・Bluetoothイヤホンの接続を確認。<br>英語→日本語の順に読み上げます。画面を消すと止まることがあります。<br>聞き流しでは覚えた／まだの記録は変わりません（時間は記録します）</div></div>`;
   $("#cmEnd").onclick = endCommute;
+  $("#sTest").onclick = () => {
+    unlockAudio();
+    const n = "speechSynthesis" in window ? speechSynthesis.getVoices().length : 0;
+    $("#sInfo").textContent = `声の数：${n}（英語 ${pickVoice("en-US") ? "あり" : "なし"}・日本語 ${pickVoice("ja-JP") ? "あり" : "なし"}）`;
+    speak("Hello. This is a test.", "en-US", 1).then(() => speak("音声テストです", "ja-JP", 1)).then(() => { if (speechErr) $("#sInfo").textContent = speechErr; });
+  };
   document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { D.listenRate = +b.dataset.rate; save(); renderListen(); });
   $("#skip").onclick = () => { speechSynthesis.cancel(); if (!C.playing){ C.i++; renderListen(); } };
   $("#play").onclick = () => {
     C.playing = !C.playing;
-    if (C.playing) listenLoop(); else speechSynthesis.cancel();
+    if (C.playing){ unlockAudio(); listenLoop(); } else speechSynthesis.cancel();
     renderListen();
   };
 }
