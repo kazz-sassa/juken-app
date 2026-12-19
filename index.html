@@ -12,80 +12,73 @@
 <style>
   /* スカイブルー×ネイビー×白のサッカークラブ風 */
   :root{--navy:#1c2c5b;--sky:#6cabdd;--sky2:#98c5e9;--pale:#e8f2fb;--bg:#f2f6fb;--card:#fff;--text:#14213d;--sub:#5f6f8a;
-        --ok:#6cabdd;--ng:#d4483b;--line:#dbe5f1;--gold:#c9a227}
+        --ng:#d4483b;--line:#dbe5f1}
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--text);
-       padding-bottom:calc(74px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+       padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+  .top{position:sticky;top:0;z-index:5}
   header{background:var(--navy) repeating-linear-gradient(115deg,transparent 0 26px,rgba(108,171,221,.10) 26px 52px);
-         color:#fff;padding:max(12px,env(safe-area-inset-top)) 16px 12px;font-weight:800;font-size:19px;letter-spacing:.06em;
-         position:sticky;top:0;z-index:5;border-bottom:4px solid var(--sky)}
-  header{display:flex;align-items:center;gap:10px}
-  header .emb{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 0 #fff)}
-  .box.hero{position:relative;overflow:hidden}
-  .box.hero .wm{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;opacity:.16}
+         color:#fff;padding:max(12px,env(safe-area-inset-top)) 16px 10px;font-weight:800;font-size:19px;letter-spacing:.06em;
+         display:flex;align-items:center;gap:10px}
+  header .emb{width:30px;height:30px;flex:none}
+  header .days{margin-left:auto;font-size:12px;font-weight:700;color:var(--sky2);letter-spacing:0;text-align:right;line-height:1.2}
+  header .days b{color:#fff;font-size:20px}
+  .subj{display:flex;background:var(--navy);border-bottom:4px solid var(--sky);overflow-x:auto;padding:0 6px}
+  .subj button{flex:1;min-width:64px;background:none;color:#a9b8d3;border-radius:10px 10px 0 0;padding:10px 4px 9px;font-size:16px;font-weight:800}
+  .subj button.on{background:var(--sky);color:var(--navy)}
+  body.cm .subj{display:none} body.cm header{border-bottom:4px solid var(--sky)}
   main{padding:14px;max-width:640px;margin:0 auto}
   .box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(28,44,91,.08);border-top:3px solid var(--sky)}
-  .box.hero{background:var(--navy) linear-gradient(135deg,rgba(108,171,221,.0) 55%,rgba(108,171,221,.28) 55%);color:#fff;border-top:0}
-  .box.hero .muted{color:var(--sky2)} .box.hero .big{color:#fff;font-size:40px}
-  .box.hero .big b{color:var(--sky);font-size:52px}
-  h2{font-size:15px;margin:0 0 10px;color:var(--navy);letter-spacing:.04em}
+  .box.hero{position:relative;overflow:hidden;background:var(--navy) linear-gradient(135deg,rgba(108,171,221,0) 55%,rgba(108,171,221,.28) 55%);color:#fff;border-top:0}
+  .box.hero .wm{position:absolute;right:-18px;bottom:-22px;width:120px;height:120px;opacity:.16}
+  .box.hero .muted{color:var(--sky2)} .box.hero .big{color:#fff}
+  h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
   .big{font-size:34px;font-weight:900;color:var(--navy)}
   .muted{color:var(--sub);font-size:13px}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  button,select,input,textarea{font:inherit;font-size:16px}
-  button{border:0;border-radius:999px;padding:11px 16px;background:var(--navy);color:#fff;font-weight:800}
+  button{font:inherit;font-size:16px;border:0;border-radius:999px;padding:11px 16px;background:var(--navy);color:#fff;font-weight:800}
   button.sec{background:var(--pale);color:var(--navy)}
   button.ok{background:var(--sky);color:var(--navy)} button.ng{background:var(--ng)}
   button.small{padding:6px 12px;font-size:14px}
   button:disabled{opacity:.35}
-  select,input,textarea{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;width:100%}
-  textarea{min-height:120px}
-  nav{position:fixed;bottom:0;left:0;right:0;background:var(--navy);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5;border-top:3px solid var(--sky)}
-  nav button{flex:1;background:none;color:#a9b8d3;border-radius:0;padding:10px 0 8px;font-size:12px;font-weight:700}
-  nav button span{display:block;font-size:20px}
-  nav button.on{color:#fff;background:rgba(108,171,221,.22);box-shadow:inset 0 3px 0 var(--sky)}
   .flash{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border-top:0;
          background:#fff linear-gradient(180deg,var(--sky) 0 6px,transparent 6px)}
   .flash .q{font-size:30px;font-weight:900;color:var(--navy);word-break:break-word}
   .flash .a{font-size:22px;margin-top:14px;color:#2f7fbf;font-weight:800;word-break:break-word}
+  .flash.long .q{font-size:22px} .flash.long .a{font-size:19px}
   .bar{height:8px;background:var(--pale);border-radius:4px;overflow:hidden}
   .bar>div{height:100%;background:var(--sky)}
+  .stats{display:flex;justify-content:space-around;text-align:center}
+  .stats b{display:block;font-size:24px;color:var(--navy)}
   .deck{padding:10px 0;border-top:1px solid var(--line)}
   .deck:first-of-type{border-top:0}
-  .chip{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;color:#fff;margin-right:6px;font-weight:700}
-  .timer{font-size:46px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;color:var(--navy)}
-  .log{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
-  .hide{display:none}
-  /* 通学モード：下のタブを隠して、親指で押せる大きなボタンを画面の下に */
-  body.cm{padding-bottom:0} body.cm nav{display:none}
-  .cm-wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 62px - env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)}
+  .go2{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+  .go2.one{grid-template-columns:1fr}
+  .go2 button{padding:20px 10px;font-size:19px;border-radius:16px}
+  .go2 .go{background:var(--sky);color:var(--navy);box-shadow:0 3px 0 #4b8cc0}
+  /* 通学モード・カード中：親指で押せる大きなボタンを画面の下に */
+  .cm-wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 66px - env(safe-area-inset-top))}
   .cm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;color:var(--navy)}
   .cm-card{flex:1;position:relative;min-height:220px;user-select:none;-webkit-user-select:none}
-  .cm-card .q{font-size:36px}
+  .cm-card .q{font-size:36px} .flash.long.cm-card .q{font-size:24px}
   .cm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
   .cm-big{padding:22px 10px;font-size:20px;border-radius:18px}
   .dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
   .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
   .dots i.on{background:var(--sky)} .dots i.now{background:var(--navy)}
-  .train{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
-  .train button{padding:18px 10px;font-size:18px;border-radius:16px}
-  .train .go{background:var(--sky);color:var(--navy);box-shadow:0 3px 0 #4b8cc0}
 </style>
 </head>
 <body>
-<header><svg class="emb" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1c2c5b"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6cabdd" stroke-width="3"/><circle cx="50" cy="50" r="36" fill="#6cabdd"/><path d="M50 62 C42 56 32 56 24 58 L24 40 C32 38 42 38 50 44 C58 38 68 38 76 40 L76 58 C68 56 58 56 50 62 Z" fill="#fff"/><path d="M50 44 L50 62" stroke="#1c2c5b" stroke-width="2"/><path d="M50 18 l3.2 6.6 7.2 1 -5.2 5 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.2 -5 7.2 -1 z" fill="#c9a227"/></svg><span id="title">受験勉強</span></header>
+<div class="top">
+  <header><svg class="emb" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1c2c5b"/><circle cx="50" cy="50" r="42" fill="none" stroke="#6cabdd" stroke-width="3"/><circle cx="50" cy="50" r="36" fill="#6cabdd"/><path d="M50 62 C42 56 32 56 24 58 L24 40 C32 38 42 38 50 44 C58 38 68 38 76 40 L76 58 C68 56 58 56 50 62 Z" fill="#fff"/><path d="M50 44 L50 62" stroke="#1c2c5b" stroke-width="2"/><path d="M50 18 l3.2 6.6 7.2 1 -5.2 5 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.2 -5 7.2 -1 z" fill="#c9a227"/></svg>
+    <span id="title">受験勉強</span><span class="days" id="days"></span></header>
+  <div class="subj" id="subj"></div>
+</div>
 <main id="view"></main>
-<nav>
-  <button data-tab="home" class="on"><span>🏠</span>ホーム</button>
-  <button data-tab="cards"><span>🃏</span>暗記</button>
-  <button data-tab="log"><span>⏱</span>記録</button>
-  <button data-tab="settings"><span>⚙️</span>設定</button>
-</nav>
 
 <script src="words.js"></script>
+<script src="other.js"></script>
 <script>
 "use strict";
 const EMBLEM = document.querySelector("header .emb").outerHTML;
@@ -93,33 +86,35 @@ const EMBLEM = document.querySelector("header .emb").outerHTML;
 const KEY = "juken-v1";
 const DAY = 86400000;
 const INTERVAL = [0, 1, 3, 7, 14, 30]; // 正解を重ねるごとに次に出るまでの日数
-const COLORS = ["#6cabdd","#1c2c5b","#c9a227","#2e8b57","#d4483b","#8e6bbf","#e07b39","#5f6f8a"];
+const SUBJECTS = ["英語","数学","物理","化学","国語"];
+const EXAM = {name:"共通テスト", date:"2028-01-15"}; // 2028年の日程は仮
+const LISTEN = {"英語":["en-US","ja-JP"], "国語":["ja-JP","ja-JP"]}; // 聞き流しできる科目と読み上げの言語
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function newCard(q,a){ return {id:uid(), q, a, box:0, due:0, right:0, wrong:0}; }
-
-function defaultData(){
-  return {
-    subjects:["英語","数学","物理","化学","国語"],
-    decks:[],
-    logs:[], timer:null, examDate:"2028-01-15", examName:"共通テスト", dailyGoal:120
-  };
-}
 let D;
-try { D = JSON.parse(localStorage.getItem(KEY)) || defaultData(); } catch(e){ D = defaultData(); }
+try { D = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+if (!D || !D.decks) D = {decks:[], logs:[]};
+if (!SUBJECTS.includes(D.subject)) D.subject = "英語";
 function save(){ localStorage.setItem(KEY, JSON.stringify(D)); }
-// 組み込みの単語帳（words.js）を入れる。版が変わったら、学習記録（単語ごと）を引き継いで入れ替える
+
+function studied(c){ return c.right + c.wrong > 0; }
+function dueCards(deck){ const now = Date.now(); return deck.cards.filter(c => studied(c) && c.due <= now); }
+function newCards(deck){ return deck.cards.filter(c => !studied(c)); }
+function weakCards(deck){ return deck.cards.filter(c => c.wrong > 0 && c.box < 3); }
+
+// 組み込みのカード（words.js・other.js）を入れる。版が変わったら、学習記録をカードごとに引き継いで入れ替える
 (function syncBuiltin(){
-  const B = window.BUILTIN_DECKS || [], ver = window.BUILTIN_VERSION || 1;
+  const B = (window.BUILTIN_DECKS || []).concat(window.OTHER_DECKS || []);
+  const ver = `${window.BUILTIN_VERSION || 1}.${window.OTHER_VERSION || 0}`;
   const isBuiltin = d => d.builtin || /^en-\d+$/.test(d.id) || d.name === "英単語（サンプル）";
   if (D.builtinVersion !== ver){
     const prog = {};
-    D.decks.filter(isBuiltin).forEach(d => d.cards.forEach(c => { if (studied(c)) prog[c.q] = c; }));
-    const pos = D.decks.findIndex(isBuiltin);
-    const mine = D.decks.filter(d => !isBuiltin(d));
+    D.decks.filter(isBuiltin).forEach(d => d.cards.forEach(c => { if (studied(c)) prog[d.subject + "|" + c.q] = c; }));
+    const mine = D.decks.filter(d => !isBuiltin(d)); // 自分で作った束は残す
     const fresh = B.map(b => ({id:b.id, name:b.name, subject:b.subject, builtin:true,
-      cards:b.cards.map(([q,a]) => prog[q] ? Object.assign({}, prog[q], {a}) : newCard(q,a))}));
-    D.decks = pos < 0 ? mine.concat(fresh) : mine.slice(0, pos).concat(fresh, mine.slice(pos));
+      cards:b.cards.map(([q,a]) => { const p = prog[b.subject + "|" + q]; return p ? Object.assign({}, p, {a}) : newCard(q,a); })}));
+    D.decks = fresh.concat(mine);
     D.builtinVersion = ver;
   }
   save();
@@ -128,140 +123,116 @@ function save(){ localStorage.setItem(KEY, JSON.stringify(D)); }
 // ===== 共通 =====
 const $ = s => document.querySelector(s);
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function color(sub){ const i = D.subjects.indexOf(sub); return COLORS[(i<0?7:i) % COLORS.length]; }
 function dayStart(t){ const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
 function fmtMin(m){ m = Math.round(m); return m >= 60 ? `${Math.floor(m/60)}時間${m%60}分` : `${m}分`; }
-function minutesOn(day){ return D.logs.filter(l => dayStart(l.start) === day).reduce((s,l)=>s+l.min, 0); }
-function studied(c){ return c.right + c.wrong > 0; }
-function dueCards(deck){ const now = Date.now(); return deck.cards.filter(c => studied(c) && c.due <= now); }
-function newCards(deck){ return deck.cards.filter(c => !studied(c)); }
-function weakCards(deck){ return deck.cards.filter(c => c.wrong > 0 && c.box < 3); }
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function subjDecks(){ return D.decks.filter(d => d.subject === D.subject); }
+function isLong(q, a){ return q.length > 14 || a.length > 22; }
+function logMin(subject, start, min, extra){ if (min >= 1){ D.logs.push(Object.assign({id:uid(), subject, start, min}, extra || {})); save(); } }
 
-let tab = "home", tick = null;
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => { session = null; show(b.dataset.tab); });
-function show(t){
-  tab = t;
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  clearInterval(tick); tick = null;
-  ({home:renderHome, cards:renderCards, log:renderLog, settings:renderSettings})[t]();
+$("#days").innerHTML = `${EXAM.name}まで<br><b>${Math.ceil((new Date(EXAM.date + "T00:00:00") - dayStart(Date.now())) / DAY)}</b>日`;
+function renderSubj(){
+  $("#subj").innerHTML = SUBJECTS.map(s => `<button data-s="${s}" class="${s === D.subject ? "on" : ""}">${s}</button>`).join("");
+  document.querySelectorAll("#subj button").forEach(b => b.onclick = () => { D.subject = b.dataset.s; save(); renderSubj(); renderHome(); });
+}
+
+// ===== ホーム（科目ごと） =====
+function renderHome(){
+  $("#title").textContent = "受験勉強";
+  document.body.classList.remove("cm");
+  const ds = subjDecks();
+  const total = ds.reduce((s,d)=>s+d.cards.length, 0);
+  const learned = ds.reduce((s,d)=>s+d.cards.filter(c=>c.box>=4).length, 0);
+  const due = ds.reduce((s,d)=>s+dueCards(d).length, 0);
+  const fresh = ds.reduce((s,d)=>s+newCards(d).length, 0);
+  const today = dayStart(Date.now());
+  const todayMin = D.logs.filter(l => dayStart(l.start) === today).reduce((s,l)=>s+l.min, 0) + commuteMin();
+  const subjMin = D.logs.filter(l => dayStart(l.start) === today && l.subject === D.subject).reduce((s,l)=>s+l.min, 0);
+  const canListen = !!LISTEN[D.subject];
+  $("#view").innerHTML = `
+    <div class="go2 ${canListen ? "" : "one"}">
+      <button class="go" id="goTrain" ${total ? "" : "disabled"}>🚃 通学モード${D.commute ? "（続き）" : ""}</button>
+      ${canListen ? `<button class="sec" id="goListen" ${total ? "" : "disabled"}>🎧 聞き流し</button>` : ""}</div>
+    <div class="box"><div class="stats">
+      <div><b>${due}</b><span class="muted">今日の復習</span></div>
+      <div><b>${fresh}</b><span class="muted">まだ</span></div>
+      <div><b>${learned}<span style="font-size:14px">/${total}</span></b><span class="muted">覚えた</span></div></div>
+      <div class="bar" style="margin-top:10px"><div style="width:${total ? learned/total*100 : 0}%"></div></div>
+      <div class="muted" style="margin-top:8px;text-align:center">今日の勉強 ${fmtMin(todayMin)}（${esc(D.subject)} ${fmtMin(subjMin)}）</div></div>
+    <div class="box"><h2>${esc(D.subject)}のカード</h2>
+      ${ds.map(d => {
+        const du = dueCards(d).length, wk = weakCards(d).length, fr = newCards(d).length;
+        return `<div class="deck"><b>${esc(d.name)}</b>
+          <div class="muted">${d.cards.length}枚・まだ ${fr}・復習 ${du}・苦手 ${wk}</div>
+          <div class="bar" style="margin:4px 0 6px"><div style="width:${d.cards.length ? (d.cards.length-fr)/d.cards.length*100 : 0}%"></div></div>
+          <div class="row" style="flex-wrap:nowrap">
+            <button class="small" data-start="${d.id}" data-mode="new" ${fr?"":"disabled"}>新しく</button>
+            <button class="small" data-start="${d.id}" data-mode="due" ${du?"":"disabled"}>復習</button>
+            <button class="small sec" data-start="${d.id}" data-mode="weak" ${wk?"":"disabled"}>苦手</button></div></div>`;
+      }).join("") || `<div class="muted">この科目のカードはまだありません</div>`}</div>`;
+  if (total){
+    $("#goTrain").onclick = () => startCommute("quiz");
+    if (canListen) $("#goListen").onclick = () => startCommute("listen");
+  }
+  document.querySelectorAll("[data-start]").forEach(b => b.onclick = () => startSession(b.dataset.start, b.dataset.mode));
   window.scrollTo(0,0);
 }
 
-// ===== ホーム =====
-function renderHome(){
-  $("#title").textContent = "受験勉強";
-  const days = Math.ceil((new Date(D.examDate + "T00:00:00") - dayStart(Date.now())) / DAY);
-  const today = minutesOn(dayStart(Date.now()));
-  const due = D.decks.reduce((s,d)=>s+dueCards(d).length, 0);
-  const total = D.decks.reduce((s,d)=>s+d.cards.length, 0);
-  const learned = D.decks.reduce((s,d)=>s+d.cards.filter(c=>c.box>=4).length, 0);
-  const pct = Math.min(100, Math.round(today / D.dailyGoal * 100));
-  const commuteToday = D.logs.filter(l => l.commute && dayStart(l.start) === dayStart(Date.now())).reduce((s,l)=>s+l.min, 0) + commuteMin();
-  $("#view").innerHTML = `
-    <div class="box hero">${EMBLEM.replace('class="emb"','class="wm"')}<div class="muted">${esc(D.examName)}（${esc(D.examDate)}）まで</div>
-      <div class="big">あと <b>${days}</b> 日</div></div>
-    <div class="train"><button class="go" id="goTrain">🚃 通学モード${D.commute ? "（続き）" : ""}</button><button class="sec" id="goListen">🎧 聞き流し</button></div>
-    <div class="muted" style="margin:-4px 0 12px">今日の通学での勉強 ${fmtMin(commuteToday)}／往復の目安 90分</div>
-    <div class="grid2">
-      <div class="box"><div class="muted">今日の勉強</div><div class="big" style="font-size:26px">${fmtMin(today)}</div>
-        <div class="bar"><div style="width:${pct}%"></div></div><div class="muted">目標 ${fmtMin(D.dailyGoal)}</div></div>
-      <div class="box"><div class="muted">今日の復習カード</div><div class="big" style="font-size:26px">${due} 枚</div>
-        <div class="muted">覚えた ${learned} / ${total} 枚</div>
-        <button class="small" id="goCards" style="margin-top:6px">暗記をはじめる</button></div>
-    </div>
-    ${D.timer ? `<div class="box"><b>⏱ ${esc(D.timer.subject)} を計測中</b><div class="muted">「記録」タブで止められます</div></div>` : ""}
-    ${weekChartBox()}`;
-  $("#goCards").onclick = () => show("cards");
-  $("#goTrain").onclick = () => startCommute("quiz");
-  $("#goListen").onclick = () => startCommute("listen");
-}
-
-// ===== 暗記カード =====
-let session = null; // {deckId, list, i, shown, ok, ng, reverse}
-function renderCards(){
-  $("#title").textContent = "暗記カード";
-  if (session) return renderSession();
-  const bySub = D.subjects.map(sub => {
-    const decks = D.decks.filter(d => d.subject === sub);
-    if (!decks.length) return "";
-    return `<div class="box"><h2><span class="chip" style="background:${color(sub)}">${esc(sub)}</span></h2>
-      ${decks.map(d => {
-        const due = dueCards(d).length, weak = weakCards(d).length, fresh = newCards(d).length;
-        const mastered = d.cards.filter(c=>c.box>=4).length;
-        return `<div class="deck"><div><b>${esc(d.name)}</b>
-          <div class="muted">${d.cards.length}枚・覚えた ${mastered}・未学習 ${fresh}・今日の復習 ${due}・苦手 ${weak}</div>
-          <div class="bar" style="margin:4px 0 6px"><div style="width:${d.cards.length ? (d.cards.length-fresh)/d.cards.length*100 : 0}%"></div></div>
-          <div class="row" style="flex-wrap:nowrap">
-            <button class="small" data-start="${d.id}" data-mode="new" ${fresh?"":"disabled"}>新しく</button>
-            <button class="small" data-start="${d.id}" data-mode="due" ${due?"":"disabled"}>復習</button>
-            <button class="small sec" data-start="${d.id}" data-mode="weak" ${weak?"":"disabled"}>苦手</button>
-            <button class="small sec" data-start="${d.id}" data-mode="all" ${d.cards.length?"":"disabled"}>全部</button>
-          </div></div></div>`;
-      }).join("")}</div>`;
-  }).join("");
-  $("#view").innerHTML = `
-    <div class="box row"><label class="row" style="flex-wrap:nowrap;gap:6px"><input type="checkbox" id="rev" style="width:auto"> 答え→問題 の向きで出す</label></div>
-    ${bySub || `<div class="box muted">カードの束がありません。「設定」から作れます。</div>`}
-    <div class="muted">どれも1回20枚まで。「新しく」＝まだやっていないカード／「復習」＝今日もう一度出す予定のカード／「苦手」＝間違えたことがあるカード／「全部」＝ランダム</div>`;
-  document.querySelectorAll("[data-start]").forEach(b => b.onclick = () => startSession(b.dataset.start, b.dataset.mode, $("#rev").checked));
-}
-function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function startSession(deckId, mode, reverse){
-  const deck = D.decks.find(d => d.id === deckId);
-  let list = mode === "due" ? shuffle(dueCards(deck)) : mode === "weak" ? shuffle(weakCards(deck))
-           : mode === "new" ? newCards(deck) : shuffle(deck.cards.slice()); // 新しい単語は束の順に出す
-  list = list.slice(0, 20).map(c => c.id);
-  session = {deckId, list, i:0, shown:false, ok:0, ng:0, reverse, started:Date.now()};
-  renderSession();
-}
-function renderSession(){
-  const deck = D.decks.find(d => d.id === session.deckId);
-  if (session.i >= session.list.length){
-    const min = Math.max(1, Math.round((Date.now() - session.started) / 60000));
-    $("#view").innerHTML = `<div class="box" style="text-align:center"><h2>おつかれさま！</h2>
-      <div class="big">${session.ok} / ${session.list.length}</div><div class="muted">正解数（約${min}分）</div>
-      <div class="row" style="justify-content:center;margin-top:12px">
-        <button id="saveLog">勉強時間に${min}分記録</button><button class="sec" id="back">戻る</button></div></div>`;
-    $("#saveLog").onclick = () => { D.logs.push({id:uid(), subject:deck.subject, start:session.started, min}); save(); session=null; show("cards"); };
-    $("#back").onclick = () => { session=null; renderCards(); };
-    return;
-  }
-  const card = deck.cards.find(c => c.id === session.list[session.i]);
-  const [q, a] = session.reverse ? [card.a, card.q] : [card.q, card.a];
-  $("#view").innerHTML = `
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <span class="muted">${esc(deck.name)}　${session.i+1} / ${session.list.length}</span>
-      <button class="small sec" id="quit">やめる</button></div>
-    <div class="bar" style="margin-bottom:10px"><div style="width:${session.i/session.list.length*100}%"></div></div>
-    <div class="box flash" id="flash"><div class="q">${esc(q)}</div>
-      ${session.shown ? `<div class="a">${esc(a)}</div>` : `<div class="muted" style="margin-top:14px">タップで答えを表示</div>`}</div>
-    ${session.shown ? `<div class="grid2"><button class="ng" id="ng">× まだ</button><button class="ok" id="ok">○ 覚えた</button></div>` : ""}`;
-  $("#flash").onclick = () => { if (!session.shown){ session.shown = true; renderSession(); } };
-  $("#quit").onclick = () => { session.list = session.list.slice(0, session.i); renderSession(); };
-  if (session.shown){
-    $("#ok").onclick = () => answer(card, true);
-    $("#ng").onclick = () => answer(card, false);
-  }
-}
 // 正解なら次に出るまでの間を空ける、不正解なら最初から
 function grade(card, ok){
   if (ok){ card.right++; card.box = Math.min(card.box+1, INTERVAL.length-1); }
   else { card.wrong++; card.box = 0; }
   card.due = ok ? dayStart(Date.now()) + INTERVAL[card.box]*DAY : 0;
 }
-function answer(card, ok){
-  grade(card, ok); ok ? session.ok++ : session.ng++;
-  save();
-  session.i++; session.shown = false; renderSession();
+
+// ===== 束を選んで解く（1回20枚、時間は自動で記録） =====
+let session = null;
+function startSession(deckId, mode){
+  const deck = D.decks.find(d => d.id === deckId);
+  let list = mode === "due" ? shuffle(dueCards(deck)) : mode === "weak" ? shuffle(weakCards(deck)) : newCards(deck);
+  session = {deck, list:list.slice(0, 20), i:0, shown:false, ok:0, started:Date.now()};
+  document.body.classList.add("cm");
+  $("#title").textContent = deck.name.replace(/（.*$/, "");
+  renderSession();
+}
+function endSession(){
+  const s = session; session = null;
+  logMin(s.deck.subject, s.started, Math.round((Date.now() - s.started) / 60000));
+  renderHome();
+}
+function renderSession(){
+  const s = session;
+  if (s.i >= s.list.length){
+    $("#view").innerHTML = `<div class="box" style="text-align:center"><h2>おつかれさま！</h2>
+      <div class="big">${s.ok} / ${s.list.length}</div><div class="muted">正解数</div></div>
+      <button id="back" style="width:100%">もどる</button>`;
+    $("#back").onclick = endSession;
+    return;
+  }
+  const card = s.list[s.i];
+  $("#view").innerHTML = `<div class="cm-wrap">
+    <div class="cm-top"><span>${s.i+1} / ${s.list.length}</span><button class="small sec" id="quit">やめる</button></div>
+    <div class="bar" style="margin-bottom:10px"><div style="width:${s.i/s.list.length*100}%"></div></div>
+    <div class="box flash cm-card ${isLong(card.q, card.a) ? "long" : ""}" id="flash"><div class="q">${esc(card.q)}</div>
+      ${s.shown ? `<div class="a">${esc(card.a)}</div>` : `<div class="muted" style="margin-top:14px">タップで答え</div>`}</div>
+    <div class="cm-btns">${s.shown
+      ? `<button class="ng cm-big" id="ng">× まだ</button><button class="ok cm-big" id="ok">○ 覚えた</button>`
+      : `<button class="cm-big" id="reveal" style="grid-column:1/3">答えを見る</button>`}</div></div>`;
+  const reveal = () => { if (!s.shown){ s.shown = true; renderSession(); } };
+  $("#flash").onclick = reveal;
+  $("#quit").onclick = () => { s.list = s.list.slice(0, s.i); renderSession(); };
+  if (s.shown){
+    const ans = ok => { grade(card, ok); if (ok) s.ok++; save(); s.i++; s.shown = false; renderSession(); };
+    $("#ok").onclick = () => ans(true); $("#ng").onclick = () => ans(false);
+  } else $("#reveal").onclick = reveal;
 }
 
 // ===== 通学モード =====
-// 束を選ばずに「今日の復習 → 新しい単語」の順で10問ずつ。片手操作、時間は自動で記録。
+// 束を選ばずに「今日の復習 → 新しいカード」の順で10問ずつ。片手操作、時間は自動で記録。
 const SET = 10, IDLE_END = 10*60000;
 let C = null; // 画面上の状態 {mode, queue, i, shown, inSet, setOk, retried, playing}
-function englishDecks(){ return D.decks.filter(d => d.subject === "英語"); }
 function commuteQueue(){
-  const ds = englishDecks();
+  const ds = subjDecks();
   const due = shuffle(ds.flatMap(d => dueCards(d).map(c => [d.id, c.id])));
   const fresh = ds.flatMap(d => newCards(d).map(c => [d.id, c.id]));
   return due.concat(fresh);
@@ -273,39 +244,39 @@ function touchCommute(){ D.commute.last = Date.now(); save(); }
 function finalizeCommute(){
   if (!D.commute) return null;
   const r = {min: commuteMin(), ok: D.commute.ok, ng: D.commute.ng};
-  if (r.min >= 1) D.logs.push({id:uid(), subject:"英語", start:D.commute.start, min:r.min, commute:true});
+  logMin(D.commute.subject || "英語", D.commute.start, r.min, {commute:true});
   D.commute = null; save(); return r;
 }
-if (D.commute && Date.now() - D.commute.last > IDLE_END) finalizeCommute();
+if (D.commute && (Date.now() - D.commute.last > IDLE_END || (D.commute.subject && D.commute.subject !== D.subject))) finalizeCommute();
 // 開いたまま長く放置して戻ってきたとき：それまでの分を記録して、新しく計り直す（放置時間は数えない）
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !D.commute || Date.now() - D.commute.last <= IDLE_END) return;
   finalizeCommute();
-  if (C){ const now = Date.now(); D.commute = {start:now, last:now, ok:0, ng:0}; save(); C.mode === "listen" ? renderListen() : renderCommute(); }
-  else if (tab === "home") renderHome();
+  if (C){ const now = Date.now(); D.commute = {subject:D.subject, start:now, last:now, ok:0, ng:0}; save(); C.mode === "listen" ? renderListen() : renderCommute(); }
+  else if (!session) renderHome();
 });
 
 function startCommute(mode){
   const now = Date.now();
-  if (!D.commute) D.commute = {start:now, last:now, ok:0, ng:0};
+  if (D.commute && D.commute.subject !== D.subject) finalizeCommute();
+  if (!D.commute) D.commute = {subject:D.subject, start:now, last:now, ok:0, ng:0};
   save();
   C = {mode, queue:commuteQueue(), i:0, shown:false, inSet:0, setOk:0, retried:new Set(), playing:false};
   document.body.classList.add("cm");
-  $("#title").textContent = mode === "listen" ? "🎧 聞き流し" : "🚃 通学モード";
+  $("#title").textContent = (mode === "listen" ? "🎧 聞き流し・" : "🚃 通学・") + D.subject;
   mode === "listen" ? renderListen() : renderCommute();
 }
 function endCommute(){
   if (C) C.playing = false;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopKeepAlive();
   const r = finalizeCommute(); C = null;
-  document.body.classList.remove("cm");
-  $("#title").textContent = "通学モード";
   $("#view").innerHTML = `<div class="box hero" style="text-align:center">${EMBLEM.replace('class="emb"','class="wm"')}
       <div class="muted">おつかれさま！</div>
       <div class="big">${r ? r.min : 0}<span style="font-size:20px"> 分</span></div>
-      <div class="muted">○ ${r ? r.ok : 0}　× ${r ? r.ng : 0}${r && r.min >= 1 ? "　（勉強時間に記録しました）" : ""}</div></div>
-    <button id="goHome" style="width:100%">ホームへ</button>`;
-  $("#goHome").onclick = () => show("home");
+      <div class="muted">○ ${r ? r.ok : 0}　× ${r ? r.ng : 0}</div></div>
+    <button id="goHome" style="width:100%">もどる</button>`;
+  $("#goHome").onclick = renderHome;
 }
 function cmTop(){
   return `<div class="cm-top"><span>⏱ ${commuteMin()}分　<b style="color:var(--sky)">○${D.commute.ok}</b>　<b style="color:var(--ng)">×${D.commute.ng}</b></span>
@@ -320,24 +291,23 @@ function renderCommute(){
         <h2>${done ? "今日の分はぜんぶ終わり！" : "セット完了！"}</h2>
         <div class="big">${C.setOk} / ${C.inSet}</div><div class="muted">このセットの正解</div></div>
       <div class="cm-btns">${done ? "" : `<button class="ok cm-big" id="next">次の${SET}問 ▶</button>`}
-        <button class="${done ? "ok" : "sec"} cm-big" id="cmEnd2">ここで終わる</button></div></div>`;
+        <button class="${done ? "ok" : "sec"} cm-big" id="cmEnd2" ${done ? 'style="grid-column:1/3"' : ""}>ここで終わる</button></div></div>`;
     if (!done) $("#next").onclick = () => { C.inSet = 0; C.setOk = 0; renderCommute(); };
     $("#cmEnd").onclick = $("#cmEnd2").onclick = endCommute;
     return;
   }
   const card = findCard(C.queue[C.i]);
   if (!card){ C.i++; return renderCommute(); }
-  const isNew = !studied(card);
   $("#view").innerHTML = `<div class="cm-wrap">${cmTop()}
     <div class="dots">${[...Array(SET)].map((_,k)=>`<i class="${k < C.inSet ? "on" : k === C.inSet ? "now" : ""}"></i>`).join("")}</div>
-    <div class="box flash cm-card" id="flash">
-      <div class="muted" style="position:absolute;top:12px;left:14px">${isNew ? "NEW" : "復習"}</div>
+    <div class="box flash cm-card ${isLong(card.q, card.a) ? "long" : ""}" id="flash">
+      <div class="muted" style="position:absolute;top:12px;left:14px">${studied(card) ? "復習" : "NEW"}</div>
       <div class="q">${esc(card.q)}</div>
       ${C.shown ? `<div class="a">${esc(card.a)}</div>` : `<div class="muted" style="margin-top:14px">タップで答え</div>`}</div>
     <div class="cm-btns">${C.shown
       ? `<button class="ng cm-big" id="ng">× まだ</button><button class="ok cm-big" id="ok">○ 覚えた</button>`
       : `<button class="cm-big" id="reveal" style="grid-column:1/3">答えを見る</button>`}</div>
-    <div class="muted" style="text-align:center">答えを見たあと、右にスワイプで○・左で×</div></div>`;
+    <div class="muted" style="text-align:center;margin-bottom:6px">答えを見たあと、右にスワイプで○・左で×</div></div>`;
   $("#cmEnd").onclick = endCommute;
   const reveal = () => { if (!C.shown){ C.shown = true; renderCommute(); } };
   $("#flash").onclick = reveal;
@@ -356,18 +326,34 @@ function renderCommute(){
 function cmAnswer(card, ok){
   grade(card, ok);
   ok ? (D.commute.ok++, C.setOk++) : D.commute.ng++;
-  // 間違えた単語は、少しあとにもう一度出す（1回だけ）
+  // 間違えたカードは、少しあとにもう一度出す（1回だけ）
   if (!ok && !C.retried.has(card.id)){ C.retried.add(card.id); C.queue.splice(Math.min(C.i + 5, C.queue.length), 0, C.queue[C.i]); }
   C.i++; C.inSet++; C.shown = false;
   touchCommute(); renderCommute();
 }
 
-// 聞き流し：英語 → 日本語 を読み上げる（スマホの読み上げ機能を使うので無料）
+// ===== 聞き流し：問題 → 答え を読み上げる（スマホの読み上げ機能を使うので無料） =====
 // iPhone対策：マナーモードでも音が出るように「再生」扱いにする（iOS 17以降）＋読み上げの準備
 let speechErr = "";
 const keepUtt = []; // 読み上げ中に消されないよう参照を持っておく（Safariの不具合対策）
+// 無音の音声を流し続けて「再生中」にする（マナーモードでも読み上げが鳴るようにするため）
+let keepAlive = null;
+function silentWav(){
+  const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const str = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  str(0,"RIFF"); v.setUint32(4, 36 + n, true); str(8,"WAVEfmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); str(36,"data"); v.setUint32(40,n,true);
+  b.fill(128, 44);
+  return URL.createObjectURL(new Blob([b], {type:"audio/wav"}));
+}
+function startKeepAlive(){
+  if (!keepAlive){ keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute("playsinline", ""); }
+  keepAlive.play().catch(e => { speechErr = "音声の準備に失敗：" + e.name; });
+}
+function stopKeepAlive(){ if (keepAlive) keepAlive.pause(); }
 function unlockAudio(){
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(_){}
+  startKeepAlive();
   if (!("speechSynthesis" in window)) return;
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   speechSynthesis.resume();
@@ -397,189 +383,53 @@ function renderListen(){
   const card = C.i < C.queue.length ? findCard(C.queue[C.i]) : null;
   const rate = D.listenRate || 1;
   $("#view").innerHTML = `<div class="cm-wrap">${cmTop()}
-    <div class="box flash cm-card">${card
+    <div class="box flash cm-card ${card && isLong(card.q, card.a) ? "long" : ""}">${card
       ? `<div class="muted" style="position:absolute;top:12px;left:14px">${C.i+1} / ${C.queue.length}</div>
          <div class="q">${esc(card.q)}</div><div class="a">${esc(card.a)}</div>`
       : `<div class="q" style="font-size:22px">今日の分は終わり！</div>`}</div>
     <div class="row" style="justify-content:center;margin-bottom:10px">
-      <span class="muted">速さ</span>${[0.8,1,1.2].map(r=>`<button class="small ${r===rate?"":"sec"}" data-rate="${r}">${r}倍</button>`).join("")}</div>
+      <span class="muted">速さ</span>${[0.8,1,1.2].map(r=>`<button class="small ${r===rate?"":"sec"}" data-rate="${r}">${r}倍</button>`).join("")}
+      <button class="small sec" id="sTest">🔊 テスト</button></div>
+    <div class="muted" id="sInfo" style="text-align:center">${speechErr ? esc(speechErr) : ""}</div>
     <div class="cm-btns">
       <button class="sec cm-big" id="skip">次へ ⏭</button>
       <button class="ok cm-big" id="play" ${card?"":"disabled"}>${C.playing ? "⏸ 一時停止" : "▶ 再生"}</button></div>
-    <div class="row" style="justify-content:center;margin-bottom:8px"><button class="small sec" id="sTest">🔊 音声テスト</button>
-      <span class="muted" id="sInfo">${speechErr ? esc(speechErr) : ""}</span></div>
-    <div class="muted" style="text-align:center">音が出ないとき：マナーモードを解除・音量を上げる・Bluetoothイヤホンの接続を確認。<br>英語→日本語の順に読み上げます。画面を消すと止まることがあります。<br>聞き流しでは覚えた／まだの記録は変わりません（時間は記録します）</div></div>`;
+    <div class="muted" style="text-align:center;margin-bottom:6px">音が出ないとき：マナーモード解除・音量を確認。画面を消すと止まることがあります</div></div>`;
   $("#cmEnd").onclick = endCommute;
   $("#sTest").onclick = () => {
     unlockAudio();
     const n = "speechSynthesis" in window ? speechSynthesis.getVoices().length : 0;
     $("#sInfo").textContent = `声の数：${n}（英語 ${pickVoice("en-US") ? "あり" : "なし"}・日本語 ${pickVoice("ja-JP") ? "あり" : "なし"}）`;
-    speak("Hello. This is a test.", "en-US", 1).then(() => speak("音声テストです", "ja-JP", 1)).then(() => { if (speechErr) $("#sInfo").textContent = speechErr; });
+    speak("Hello. This is a test.", "en-US", 1).then(() => speak("音声テストです", "ja-JP", 1)).then(() => { if (!C || !C.playing) stopKeepAlive(); if (speechErr) $("#sInfo").textContent = speechErr; });
   };
   document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { D.listenRate = +b.dataset.rate; save(); renderListen(); });
   $("#skip").onclick = () => { speechSynthesis.cancel(); if (!C.playing){ C.i++; renderListen(); } };
   $("#play").onclick = () => {
     C.playing = !C.playing;
-    if (C.playing){ unlockAudio(); listenLoop(); } else speechSynthesis.cancel();
+    if (C.playing){ unlockAudio(); listenLoop(); } else { speechSynthesis.cancel(); stopKeepAlive(); }
     renderListen();
   };
 }
 async function listenLoop(){
+  const [qLang, aLang] = LISTEN[D.subject] || ["ja-JP","ja-JP"];
   while (C && C.playing && C.i < C.queue.length){
     const card = findCard(C.queue[C.i]), rate = D.listenRate || 1, i = C.i;
     renderListen();
     if (card){
-      await speak(card.q, "en-US", rate * 0.9); if (!C || !C.playing) break;
+      await speak(card.q, qLang, qLang === "en-US" ? rate * 0.9 : rate); if (!C || !C.playing) break;
       await wait(600);
-      await speak(card.a.replace(/[（）()]/g, " "), "ja-JP", rate); if (!C || !C.playing) break;
+      await speak(card.a.replace(/[（）()]/g, " "), aLang, rate); if (!C || !C.playing) break;
       await wait(900);
     }
     if (C && C.i === i) C.i++; // 「次へ」を押されていなければ進める
     if (D.commute) touchCommute();
   }
   if (C){ C.playing = false; renderListen(); }
+  stopKeepAlive();
 }
 
-// ===== 勉強時間 =====
-function renderLog(){
-  $("#title").textContent = "勉強時間の記録";
-  const opts = D.subjects.map(s => `<option>${esc(s)}</option>`).join("");
-  const recent = D.logs.slice().sort((a,b)=>b.start-a.start).slice(0, 15);
-  $("#view").innerHTML = `
-    <div class="box"><h2>タイマー</h2>
-      ${D.timer ? `<div class="muted" style="text-align:center">${esc(D.timer.subject)} を計測中</div><div class="timer" id="clock">0:00:00</div>
-        <div class="grid2"><button class="ok" id="stop">止めて記録</button><button class="sec" id="cancel">取り消し</button></div>`
-      : `<select id="tsub">${opts}</select><button id="start" style="width:100%;margin-top:8px">▶ スタート</button>`}
-    </div>
-    <div class="box"><h2>手で追加</h2>
-      <div class="row" style="flex-wrap:nowrap"><select id="msub">${opts}</select>
-      <input id="mmin" type="number" inputmode="numeric" placeholder="分" style="width:90px">
-      <button id="madd">追加</button></div></div>
-    ${weekChartBox()}
-    <div class="box"><h2>最近の記録</h2>
-      ${recent.length ? recent.map(l => `<div class="log"><span><span class="chip" style="background:${color(l.subject)}">${esc(l.subject)}</span>
-        ${new Date(l.start).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})}　${fmtMin(l.min)}</span>
-        <button class="small sec" data-del="${l.id}">消す</button></div>`).join("") : `<div class="muted">まだ記録がありません</div>`}
-    </div>`;
-  if (D.timer){
-    const upd = () => { const s = Math.floor((Date.now()-D.timer.start)/1000);
-      $("#clock").textContent = `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
-    upd(); tick = setInterval(upd, 1000);
-    $("#stop").onclick = () => {
-      const min = Math.round((Date.now()-D.timer.start)/60000);
-      if (min >= 1) D.logs.push({id:uid(), subject:D.timer.subject, start:D.timer.start, min});
-      else alert("1分未満なので記録しませんでした");
-      D.timer = null; save(); renderLog();
-    };
-    $("#cancel").onclick = () => { if (confirm("計測を取り消しますか？（記録されません）")){ D.timer = null; save(); renderLog(); } };
-  } else {
-    $("#start").onclick = () => { D.timer = {subject:$("#tsub").value, start:Date.now()}; save(); renderLog(); };
-  }
-  $("#madd").onclick = () => {
-    const m = parseInt($("#mmin").value, 10);
-    if (!(m > 0 && m <= 1000)) return alert("分を入力してください");
-    D.logs.push({id:uid(), subject:$("#msub").value, start:Date.now(), min:m}); save(); renderLog();
-  };
-  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
-    if (confirm("この記録を消しますか？")){ D.logs = D.logs.filter(l => l.id !== b.dataset.del); save(); renderLog(); }
-  });
-}
-
-// 直近7日の積み上げ棒グラフ（SVG）
-function weekChartBox(){
-  const today = dayStart(Date.now());
-  const days = [...Array(7)].map((_,i) => today - (6-i)*DAY);
-  const data = days.map(d => { const o = {}; D.logs.filter(l=>dayStart(l.start)===d).forEach(l => o[l.subject]=(o[l.subject]||0)+l.min); return o; });
-  const totals = data.map(o => Object.values(o).reduce((a,b)=>a+b,0));
-  const max = Math.max(60, ...totals), W = 320, H = 150, bw = 30, gap = (W - bw*7)/7;
-  let bars = "";
-  days.forEach((d,i) => {
-    let y = H - 20; const x = gap/2 + i*(bw+gap);
-    D.subjects.concat(Object.keys(data[i]).filter(s=>!D.subjects.includes(s))).forEach(s => {
-      const m = data[i][s]; if (!m) return;
-      const h = m / max * (H - 40); y -= h;
-      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${color(s)}" rx="2"/>`;
-    });
-    if (totals[i]) bars += `<text x="${x+bw/2}" y="${y-4}" font-size="10" text-anchor="middle" fill="#6b7686">${Math.round(totals[i])}</text>`;
-    bars += `<text x="${x+bw/2}" y="${H-5}" font-size="11" text-anchor="middle" fill="#6b7686">${"日月火水木金土"[new Date(d).getDay()]}</text>`;
-  });
-  const weekTotal = totals.reduce((a,b)=>a+b,0);
-  const used = D.subjects.filter(s => data.some(o => o[s]));
-  return `<div class="box"><h2>この7日間（合計 ${fmtMin(weekTotal)}）</h2>
-    <svg viewBox="0 0 ${W} ${H}" width="100%">${bars}</svg>
-    <div class="legend">${used.map(s=>`<span><i style="background:${color(s)}"></i>${esc(s)}</span>`).join("")}</div>
-    <div class="muted">棒の上の数字は分</div></div>`;
-}
-
-// ===== 設定 =====
-function renderSettings(){
-  $("#title").textContent = "設定";
-  const opts = D.subjects.map(s => `<option>${esc(s)}</option>`).join("");
-  $("#view").innerHTML = `
-    <div class="box"><h2>カードを追加する</h2>
-      <select id="deckSel">${D.decks.map(d=>`<option value="${d.id}">${esc(d.subject)}｜${esc(d.name)}</option>`).join("")}<option value="__new">＋ 新しい束を作る</option></select>
-      <div id="newDeck" class="hide" style="margin-top:8px"><div class="row" style="flex-wrap:nowrap">
-        <select id="ndSub" style="width:40%">${opts}</select><input id="ndName" placeholder="束の名前（例：古文単語）"></div></div>
-      <textarea id="bulk" style="margin-top:8px" placeholder="1行に1枚。問題と答えをカンマかタブで区切る&#10;例）&#10;photosynthesis,光合成&#10;NaCl,塩化ナトリウム"></textarea>
-      <button id="addCards" style="width:100%;margin-top:8px">追加</button>
-      <div class="muted">表計算ソフトから2列をコピーして貼り付けてもOK</div>
-      <button class="small sec" id="delDeck" style="margin-top:10px">選んだ束を削除</button>
-    </div>
-    <div class="box"><h2>目標</h2>
-      <div class="muted">試験名と日付</div>
-      <div class="row" style="flex-wrap:nowrap"><input id="exName" value="${esc(D.examName)}"><input id="exDate" type="date" value="${esc(D.examDate)}"></div>
-      <div class="muted" style="margin-top:8px">1日の勉強目標（分）</div>
-      <input id="goal" type="number" inputmode="numeric" value="${D.dailyGoal}">
-      <button id="saveGoal" style="width:100%;margin-top:8px">保存</button>
-      <div class="muted">※2028年の共通テストの日付は仮です。発表されたら直してください</div>
-    </div>
-    <div class="box"><h2>科目</h2>
-      <div>${D.subjects.map(s=>`<span class="chip" style="background:${color(s)}">${esc(s)}</span>`).join("")}</div>
-      <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="newSub" placeholder="例：情報Ⅰ、地理"><button id="addSub">追加</button></div>
-    </div>
-    <div class="box"><h2>バックアップ</h2>
-      <div class="muted">データはこのスマホの中だけに保存されています。機種変更の前などに書き出してください。</div>
-      <div class="grid2" style="margin-top:8px"><button class="sec" id="exp">書き出す</button><button class="sec" id="imp">読み込む</button></div>
-      <input type="file" id="impFile" accept=".json,application/json" class="hide">
-    </div>`;
-  $("#deckSel").onchange = e => $("#newDeck").classList.toggle("hide", e.target.value !== "__new");
-  if (!D.decks.length) $("#newDeck").classList.remove("hide");
-  $("#addCards").onclick = () => {
-    let deck;
-    if ($("#deckSel").value === "__new"){
-      const name = $("#ndName").value.trim(); if (!name) return alert("束の名前を入れてください");
-      deck = {id:uid(), name, subject:$("#ndSub").value, cards:[]}; D.decks.push(deck);
-    } else deck = D.decks.find(d => d.id === $("#deckSel").value);
-    const cards = $("#bulk").value.split(/\r?\n/).map(l => l.split(/\t|,|，/)).filter(p => p.length >= 2 && p[0].trim())
-      .map(p => newCard(p[0].trim(), p.slice(1).join("、").trim()));
-    if (!cards.length && $("#deckSel").value !== "__new") return alert("「問題,答え」の形で入力してください");
-    deck.cards.push(...cards); save();
-    alert(`「${deck.name}」に${cards.length}枚追加しました`); renderSettings();
-  };
-  $("#delDeck").onclick = () => {
-    const d = D.decks.find(x => x.id === $("#deckSel").value); if (!d) return;
-    if (confirm(`「${d.name}」（${d.cards.length}枚）を削除しますか？元に戻せません`)){ D.decks = D.decks.filter(x => x !== d); save(); renderSettings(); }
-  };
-  $("#saveGoal").onclick = () => {
-    D.examName = $("#exName").value.trim() || "共通テスト"; D.examDate = $("#exDate").value || D.examDate;
-    D.dailyGoal = Math.max(1, parseInt($("#goal").value,10) || 120); save(); alert("保存しました");
-  };
-  $("#addSub").onclick = () => { const s = $("#newSub").value.trim(); if (s && !D.subjects.includes(s)){ D.subjects.push(s); save(); renderSettings(); } };
-  $("#exp").onclick = () => {
-    const blob = new Blob([JSON.stringify(D)], {type:"application/json"});
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = `juken-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
-  };
-  $("#imp").onclick = () => $("#impFile").click();
-  $("#impFile").onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { const d = JSON.parse(await f.text()); if (!d.decks || !d.logs) throw 0;
-      if (confirm("今のデータを、読み込んだバックアップで置き換えますか？")){ D = d; save(); alert("読み込みました"); renderSettings(); }
-    } catch(_) { alert("バックアップファイルではないようです"); }
-  };
-}
-
-show("home");
+renderSubj();
+renderHome();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
