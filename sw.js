@@ -1,12 +1,12 @@
 // ネットワーク優先：つながれば最新、つながらなければ保存しておいた版を出す
-const CACHE = "juken-v6";
-const FILES = ["./", "words.js", "other.js", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
+const CACHE = "juken-v7";
+const FILES = ["./", "words.js", "other.js", "audio/map.js", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "juken-audio").map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -19,6 +19,7 @@ function cacheKey(req) {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (/\/audio\/[^/]+\.mp3$/.test(new URL(e.request.url).pathname)) return; // 音声はページ側で保存・再生する
   e.respondWith((async () => {
     try {
       let res = await fetch(e.request, { cache: "no-store" });
