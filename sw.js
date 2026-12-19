@@ -1,5 +1,5 @@
 // ネットワーク優先：つながれば最新、つながらなければ保存しておいた版を出す
-const CACHE = "juken-v3";
+const CACHE = "juken-v4";
 const FILES = ["./", "words.js", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

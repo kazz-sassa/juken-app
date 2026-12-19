@@ -59,6 +59,20 @@
   .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
   .hide{display:none}
+  /* 通学モード：下のタブを隠して、親指で押せる大きなボタンを画面の下に */
+  body.cm{padding-bottom:0} body.cm nav{display:none}
+  .cm-wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 62px - env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)}
+  .cm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;color:var(--navy)}
+  .cm-card{flex:1;position:relative;min-height:220px;user-select:none;-webkit-user-select:none}
+  .cm-card .q{font-size:36px}
+  .cm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+  .cm-big{padding:22px 10px;font-size:20px;border-radius:18px}
+  .dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--sky)} .dots i.now{background:var(--navy)}
+  .train{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+  .train button{padding:18px 10px;font-size:18px;border-radius:16px}
+  .train .go{background:var(--sky);color:var(--navy);box-shadow:0 3px 0 #4b8cc0}
 </style>
 </head>
 <body>
@@ -142,9 +156,12 @@ function renderHome(){
   const total = D.decks.reduce((s,d)=>s+d.cards.length, 0);
   const learned = D.decks.reduce((s,d)=>s+d.cards.filter(c=>c.box>=4).length, 0);
   const pct = Math.min(100, Math.round(today / D.dailyGoal * 100));
+  const commuteToday = D.logs.filter(l => l.commute && dayStart(l.start) === dayStart(Date.now())).reduce((s,l)=>s+l.min, 0) + commuteMin();
   $("#view").innerHTML = `
     <div class="box hero">${EMBLEM.replace('class="emb"','class="wm"')}<div class="muted">${esc(D.examName)}（${esc(D.examDate)}）まで</div>
       <div class="big">あと <b>${days}</b> 日</div></div>
+    <div class="train"><button class="go" id="goTrain">🚃 通学モード${D.commute ? "（続き）" : ""}</button><button class="sec" id="goListen">🎧 聞き流し</button></div>
+    <div class="muted" style="margin:-4px 0 12px">今日の通学での勉強 ${fmtMin(commuteToday)}／往復の目安 90分</div>
     <div class="grid2">
       <div class="box"><div class="muted">今日の勉強</div><div class="big" style="font-size:26px">${fmtMin(today)}</div>
         <div class="bar"><div style="width:${pct}%"></div></div><div class="muted">目標 ${fmtMin(D.dailyGoal)}</div></div>
@@ -155,6 +172,8 @@ function renderHome(){
     ${D.timer ? `<div class="box"><b>⏱ ${esc(D.timer.subject)} を計測中</b><div class="muted">「記録」タブで止められます</div></div>` : ""}
     ${weekChartBox()}`;
   $("#goCards").onclick = () => show("cards");
+  $("#goTrain").onclick = () => startCommute("quiz");
+  $("#goListen").onclick = () => startCommute("listen");
 }
 
 // ===== 暗記カード =====
@@ -224,12 +243,177 @@ function renderSession(){
     $("#ng").onclick = () => answer(card, false);
   }
 }
-function answer(card, ok){
-  if (ok){ card.right++; card.box = Math.min(card.box+1, INTERVAL.length-1); session.ok++; }
-  else { card.wrong++; card.box = 0; session.ng++; }
+// 正解なら次に出るまでの間を空ける、不正解なら最初から
+function grade(card, ok){
+  if (ok){ card.right++; card.box = Math.min(card.box+1, INTERVAL.length-1); }
+  else { card.wrong++; card.box = 0; }
   card.due = ok ? dayStart(Date.now()) + INTERVAL[card.box]*DAY : 0;
+}
+function answer(card, ok){
+  grade(card, ok); ok ? session.ok++ : session.ng++;
   save();
   session.i++; session.shown = false; renderSession();
+}
+
+// ===== 通学モード =====
+// 束を選ばずに「今日の復習 → 新しい単語」の順で10問ずつ。片手操作、時間は自動で記録。
+const SET = 10, IDLE_END = 10*60000;
+let C = null; // 画面上の状態 {mode, queue, i, shown, inSet, setOk, retried, playing}
+function englishDecks(){ return D.decks.filter(d => d.subject === "英語"); }
+function commuteQueue(){
+  const ds = englishDecks();
+  const due = shuffle(ds.flatMap(d => dueCards(d).map(c => [d.id, c.id])));
+  const fresh = ds.flatMap(d => newCards(d).map(c => [d.id, c.id]));
+  return due.concat(fresh);
+}
+function findCard([did, cid]){ const d = D.decks.find(x => x.id === did); return d && d.cards.find(c => c.id === cid); }
+function commuteMin(){ return D.commute ? Math.round((D.commute.last - D.commute.start)/60000) : 0; }
+function touchCommute(){ D.commute.last = Date.now(); save(); }
+// 時間を勉強記録に書き込んで終える（アプリを閉じたままでも、次に開いたとき自動で記録）
+function finalizeCommute(){
+  if (!D.commute) return null;
+  const r = {min: commuteMin(), ok: D.commute.ok, ng: D.commute.ng};
+  if (r.min >= 1) D.logs.push({id:uid(), subject:"英語", start:D.commute.start, min:r.min, commute:true});
+  D.commute = null; save(); return r;
+}
+if (D.commute && Date.now() - D.commute.last > IDLE_END) finalizeCommute();
+// 開いたまま長く放置して戻ってきたとき：それまでの分を記録して、新しく計り直す（放置時間は数えない）
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !D.commute || Date.now() - D.commute.last <= IDLE_END) return;
+  finalizeCommute();
+  if (C){ const now = Date.now(); D.commute = {start:now, last:now, ok:0, ng:0}; save(); C.mode === "listen" ? renderListen() : renderCommute(); }
+  else if (tab === "home") renderHome();
+});
+
+function startCommute(mode){
+  const now = Date.now();
+  if (!D.commute) D.commute = {start:now, last:now, ok:0, ng:0};
+  save();
+  C = {mode, queue:commuteQueue(), i:0, shown:false, inSet:0, setOk:0, retried:new Set(), playing:false};
+  document.body.classList.add("cm");
+  $("#title").textContent = mode === "listen" ? "🎧 聞き流し" : "🚃 通学モード";
+  mode === "listen" ? renderListen() : renderCommute();
+}
+function endCommute(){
+  if (C) C.playing = false;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const r = finalizeCommute(); C = null;
+  document.body.classList.remove("cm");
+  $("#title").textContent = "通学モード";
+  $("#view").innerHTML = `<div class="box hero" style="text-align:center">${EMBLEM.replace('class="emb"','class="wm"')}
+      <div class="muted">おつかれさま！</div>
+      <div class="big">${r ? r.min : 0}<span style="font-size:20px"> 分</span></div>
+      <div class="muted">○ ${r ? r.ok : 0}　× ${r ? r.ng : 0}${r && r.min >= 1 ? "　（勉強時間に記録しました）" : ""}</div></div>
+    <button id="goHome" style="width:100%">ホームへ</button>`;
+  $("#goHome").onclick = () => show("home");
+}
+function cmTop(){
+  return `<div class="cm-top"><span>⏱ ${commuteMin()}分　<b style="color:var(--sky)">○${D.commute.ok}</b>　<b style="color:var(--ng)">×${D.commute.ng}</b></span>
+    <button class="small sec" id="cmEnd">終わる</button></div>`;
+}
+function renderCommute(){
+  if (!C) return;
+  const done = C.i >= C.queue.length;
+  if (done || C.inSet >= SET){
+    $("#view").innerHTML = `<div class="cm-wrap">${cmTop()}
+      <div class="box" style="text-align:center;margin-top:auto">
+        <h2>${done ? "今日の分はぜんぶ終わり！" : "セット完了！"}</h2>
+        <div class="big">${C.setOk} / ${C.inSet}</div><div class="muted">このセットの正解</div></div>
+      <div class="cm-btns">${done ? "" : `<button class="ok cm-big" id="next">次の${SET}問 ▶</button>`}
+        <button class="${done ? "ok" : "sec"} cm-big" id="cmEnd2">ここで終わる</button></div></div>`;
+    if (!done) $("#next").onclick = () => { C.inSet = 0; C.setOk = 0; renderCommute(); };
+    $("#cmEnd").onclick = $("#cmEnd2").onclick = endCommute;
+    return;
+  }
+  const card = findCard(C.queue[C.i]);
+  if (!card){ C.i++; return renderCommute(); }
+  const isNew = !studied(card);
+  $("#view").innerHTML = `<div class="cm-wrap">${cmTop()}
+    <div class="dots">${[...Array(SET)].map((_,k)=>`<i class="${k < C.inSet ? "on" : k === C.inSet ? "now" : ""}"></i>`).join("")}</div>
+    <div class="box flash cm-card" id="flash">
+      <div class="muted" style="position:absolute;top:12px;left:14px">${isNew ? "NEW" : "復習"}</div>
+      <div class="q">${esc(card.q)}</div>
+      ${C.shown ? `<div class="a">${esc(card.a)}</div>` : `<div class="muted" style="margin-top:14px">タップで答え</div>`}</div>
+    <div class="cm-btns">${C.shown
+      ? `<button class="ng cm-big" id="ng">× まだ</button><button class="ok cm-big" id="ok">○ 覚えた</button>`
+      : `<button class="cm-big" id="reveal" style="grid-column:1/3">答えを見る</button>`}</div>
+    <div class="muted" style="text-align:center">答えを見たあと、右にスワイプで○・左で×</div></div>`;
+  $("#cmEnd").onclick = endCommute;
+  const reveal = () => { if (!C.shown){ C.shown = true; renderCommute(); } };
+  $("#flash").onclick = reveal;
+  if (C.shown){ $("#ok").onclick = () => cmAnswer(card, true); $("#ng").onclick = () => cmAnswer(card, false); }
+  else $("#reveal").onclick = reveal;
+  // スワイプ
+  let x0 = null;
+  $("#flash").addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive:true});
+  $("#flash").addEventListener("touchend", e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) < 60) return;
+    if (!C.shown) return reveal();
+    cmAnswer(card, dx > 0);
+  });
+}
+function cmAnswer(card, ok){
+  grade(card, ok);
+  ok ? (D.commute.ok++, C.setOk++) : D.commute.ng++;
+  // 間違えた単語は、少しあとにもう一度出す（1回だけ）
+  if (!ok && !C.retried.has(card.id)){ C.retried.add(card.id); C.queue.splice(Math.min(C.i + 5, C.queue.length), 0, C.queue[C.i]); }
+  C.i++; C.inSet++; C.shown = false;
+  touchCommute(); renderCommute();
+}
+
+// 聞き流し：英語 → 日本語 を読み上げる（スマホの読み上げ機能を使うので無料）
+function speak(text, lang, rate){
+  return new Promise(res => {
+    if (!("speechSynthesis" in window)) return res();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = rate;
+    const v = speechSynthesis.getVoices().find(v => v.lang.replace("_","-").startsWith(lang.slice(0,2)));
+    if (v) u.voice = v;
+    const t = setTimeout(res, 8000); // 読み上げが止まっても先へ進める
+    u.onend = u.onerror = () => { clearTimeout(t); res(); };
+    speechSynthesis.speak(u);
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function renderListen(){
+  if (!C) return;
+  const card = C.i < C.queue.length ? findCard(C.queue[C.i]) : null;
+  const rate = D.listenRate || 1;
+  $("#view").innerHTML = `<div class="cm-wrap">${cmTop()}
+    <div class="box flash cm-card">${card
+      ? `<div class="muted" style="position:absolute;top:12px;left:14px">${C.i+1} / ${C.queue.length}</div>
+         <div class="q">${esc(card.q)}</div><div class="a">${esc(card.a)}</div>`
+      : `<div class="q" style="font-size:22px">今日の分は終わり！</div>`}</div>
+    <div class="row" style="justify-content:center;margin-bottom:10px">
+      <span class="muted">速さ</span>${[0.8,1,1.2].map(r=>`<button class="small ${r===rate?"":"sec"}" data-rate="${r}">${r}倍</button>`).join("")}</div>
+    <div class="cm-btns">
+      <button class="sec cm-big" id="skip">次へ ⏭</button>
+      <button class="ok cm-big" id="play" ${card?"":"disabled"}>${C.playing ? "⏸ 一時停止" : "▶ 再生"}</button></div>
+    <div class="muted" style="text-align:center">英語→日本語の順に読み上げます。画面を消すと止まることがあります。<br>聞き流しでは覚えた／まだの記録は変わりません（時間は記録します）</div></div>`;
+  $("#cmEnd").onclick = endCommute;
+  document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { D.listenRate = +b.dataset.rate; save(); renderListen(); });
+  $("#skip").onclick = () => { speechSynthesis.cancel(); if (!C.playing){ C.i++; renderListen(); } };
+  $("#play").onclick = () => {
+    C.playing = !C.playing;
+    if (C.playing) listenLoop(); else speechSynthesis.cancel();
+    renderListen();
+  };
+}
+async function listenLoop(){
+  while (C && C.playing && C.i < C.queue.length){
+    const card = findCard(C.queue[C.i]), rate = D.listenRate || 1, i = C.i;
+    renderListen();
+    if (card){
+      await speak(card.q, "en-US", rate * 0.9); if (!C || !C.playing) break;
+      await wait(600);
+      await speak(card.a.replace(/[（）()]/g, " "), "ja-JP", rate); if (!C || !C.playing) break;
+      await wait(900);
+    }
+    if (C && C.i === i) C.i++; // 「次へ」を押されていなければ進める
+    if (D.commute) touchCommute();
+  }
+  if (C){ C.playing = false; renderListen(); }
 }
 
 // ===== 勉強時間 =====
